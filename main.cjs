@@ -1,6 +1,8 @@
 const { app, BrowserWindow, Menu } = require('electron');
 const path = require('node:path');
 
+app.disableHardwareAcceleration();
+
 function createWindow() {
   const window = new BrowserWindow({
     width: 1440,

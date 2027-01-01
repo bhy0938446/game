@@ -4,5 +4,9 @@ test-results/
 playwright-report/
 dist/*
 !dist/*.exe
+dist-runtime/
+dist-installer/
+dist-portable2/
+.layered-maze-runtime/
 *.log
 !docs/test-run.log

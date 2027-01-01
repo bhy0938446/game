@@ -4,16 +4,23 @@ using System.IO.Compression;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using Microsoft.Web.WebView2.WinForms;
 
 internal sealed class GameForm : Form
 {
     private readonly string runtimeDirectory;
-    private readonly WebView2 browser = new WebView2();
+    private readonly Control browser;
+    private readonly object webView;
 
     public GameForm(string runtimeDirectory)
     {
         this.runtimeDirectory = runtimeDirectory;
+        AppDomain.CurrentDomain.AssemblyResolve += ResolveRuntimeAssembly;
+
+        Assembly webFormsAssembly = Assembly.LoadFrom(Path.Combine(runtimeDirectory, "Microsoft.Web.WebView2.WinForms.dll"));
+        Type webViewType = webFormsAssembly.GetType("Microsoft.Web.WebView2.WinForms.WebView2", true);
+        webView = Activator.CreateInstance(webViewType);
+        browser = (Control)webView;
+
         Text = "层渊回廊";
         Width = 1440;
         Height = 900;
@@ -24,13 +31,25 @@ internal sealed class GameForm : Form
         Shown += async (sender, args) => await StartBrowser();
     }
 
+    private Assembly ResolveRuntimeAssembly(object sender, ResolveEventArgs args)
+    {
+        string fileName = new AssemblyName(args.Name).Name + ".dll";
+        string path = Path.Combine(runtimeDirectory, fileName);
+        return File.Exists(path) ? Assembly.LoadFrom(path) : null;
+    }
+
     private async Task StartBrowser()
     {
-        await browser.EnsureCoreWebView2Async();
-        browser.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
-        browser.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
-        browser.CoreWebView2.ContextMenuRequested += (sender, args) => args.Handled = true;
-        browser.CoreWebView2.Navigate(new Uri(Path.Combine(runtimeDirectory, "index.html")).AbsoluteUri);
+        MethodInfo ensure = webView.GetType().GetMethod("EnsureCoreWebView2Async", Type.EmptyTypes);
+        await (Task)ensure.Invoke(webView, null);
+
+        object core = webView.GetType().GetProperty("CoreWebView2").GetValue(webView, null);
+        object settings = core.GetType().GetProperty("Settings").GetValue(core, null);
+        settings.GetType().GetProperty("AreDefaultContextMenusEnabled").SetValue(settings, false, null);
+        settings.GetType().GetProperty("AreBrowserAcceleratorKeysEnabled").SetValue(settings, false, null);
+
+        string page = new Uri(Path.Combine(runtimeDirectory, "index.html")).AbsoluteUri;
+        core.GetType().GetMethod("Navigate", new[] { typeof(string) }).Invoke(core, new object[] { page });
     }
 }
 
@@ -46,7 +65,6 @@ internal static class WebViewLauncher
             string baseDirectory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
             string runtimeDirectory = Path.Combine(baseDirectory, RuntimeFolder);
             PrepareRuntime(runtimeDirectory);
-            AppDomain.CurrentDomain.AssemblyResolve += (sender, args) => ResolveRuntimeAssembly(args, runtimeDirectory);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new GameForm(runtimeDirectory));
@@ -56,13 +74,6 @@ internal static class WebViewLauncher
             try { File.WriteAllText(Path.Combine(Path.GetTempPath(), "layered-maze-webview-error.txt"), error.ToString()); } catch { }
             MessageBox.Show("游戏启动失败。\n\n" + error.Message, "层渊回廊", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
-    }
-
-    private static Assembly ResolveRuntimeAssembly(ResolveEventArgs args, string runtimeDirectory)
-    {
-        string name = new AssemblyName(args.Name).Name + ".dll";
-        string path = Path.Combine(runtimeDirectory, name);
-        return File.Exists(path) ? Assembly.LoadFrom(path) : null;
     }
 
     private static void PrepareRuntime(string runtimeDirectory)
@@ -86,8 +97,7 @@ internal static class WebViewLauncher
     private static void ExtractResourceIfMissing(string name, string directory)
     {
         string path = Path.Combine(directory, name);
-        if (File.Exists(path)) return;
-        ExtractResource(name, path);
+        if (!File.Exists(path)) ExtractResource(name, path);
     }
 
     private static void ExtractResource(string name, string destination)

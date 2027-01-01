@@ -1,0 +1,66 @@
+{
+  "version": "0.9.0",
+  "generatedAt": "2026-12-31T15:23:26.821Z",
+  "environment": {
+    "node": "v24.17.0",
+    "browser": "Microsoft Edge (msedge) · headless · playwright-core 1.66.1",
+    "viewport": "1440×900；响应式 1280×800 / 1024×768 / 430×932",
+    "screenshot": "page.screenshot（页面 CDP）"
+  },
+  "result": "pass",
+  "summary": {
+    "totalPassed": 225,
+    "totalFailed": 0,
+    "logic": {
+      "passed": 104,
+      "failed": 0,
+      "total": 104
+    },
+    "e2e": {
+      "passed": 121,
+      "failed": 0,
+      "total": 121
+    }
+  },
+  "logic": {
+    "passed": 104,
+    "failed": 0,
+    "total": 104,
+    "failures": [],
+    "generatedAt": "2026-12-31T14:27:32.869Z"
+  },
+  "e2e": {
+    "passed": 121,
+    "failed": 0,
+    "total": 121,
+    "fatal": null,
+    "pageErrors": []
+  },
+  "failures": [],
+  "screenshots": [
+    "v09-01-level1-start.png",
+    "v09-02-level2-start.png",
+    "v09-03-level3-start.png",
+    "v09-04-level4-start.png",
+    "v09-05-level1-star.png",
+    "v09-07-level2-door-inspect.png",
+    "v09-06-level2-box-on-plate.png",
+    "v09-08-level3-lock-inspect.png",
+    "v09-09-level3-star.png",
+    "v09-10-level4-bow-tutorial.png",
+    "v09-11-level4-aim.png",
+    "v09-12-level4-first-shot.png",
+    "v09-13-level4-water-cleared.png",
+    "v09-14-level4-complete-2star.png",
+    "v09-15-level4-star.png",
+    "v09-16-level4-complete-3star.png",
+    "v09-17-layout-1280x800.png",
+    "v09-18-layout-1024x768.png",
+    "v09-19-layout-430-wide.png",
+    "v09-20-layout-430-bow-tutorial.png"
+  ],
+  "notes": [
+    "逻辑用例来自 tests/validate.mjs；端到端用例来自 tests/smoke.mjs（无头 Playwright / msedge）。",
+    "截图均由无头浏览器生成，最终视觉验收由用户查看截图完成。"
+  ]
+}

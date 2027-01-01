@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="层渊回廊：四关 2.5D 三行梯田方块迷宫，含可推木箱、压力板与闸门、同色钥匙与锁门、弓与 99 支箭、右键瞄准、火炬火箭、可蒸发积水与溺亡、地图星星、回溯与三星目标。">
+  <title>层渊回廊 · 第一关新手教程</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand" aria-label="层渊回廊">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 44 46" fill="none">
+            <path d="M22 3 39 12 22 21 5 12 22 3Z" fill="#70e2d6" stroke="#091422" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M22 14.2 39 23.2 22 32.2 5 23.2 22 14.2Z" fill="#f3c86b" stroke="#091422" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M22 25.4 39 34.4 22 43.4 5 34.4 22 25.4Z" fill="#7e9bc2" stroke="#091422" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="brand-copy">
+          <strong>层渊</strong>
+          <span>LAYERED MAZE</span>
+        </div>
+      </div>
+
+      <div class="level-switch" id="levelSwitch" role="tablist" aria-label="选择关卡"></div>
+
+      <div class="top-right">
+        <div class="stats" aria-label="游戏统计">
+          <div class="stat">
+            <span class="stat-label">步数</span>
+            <strong id="stepCount">00</strong>
+          </div>
+          <div class="stat stat-timer">
+            <span class="stat-label">用时</span>
+            <strong id="timer">00:00</strong>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="soundBtn" type="button" aria-label="关闭音效（M）" aria-pressed="true" title="音效开启（M）">
+            <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9v6h4l5 4V5L8 9H4Z"/>
+              <path d="M16.5 8.5a5 5 0 0 1 0 7"/>
+              <path d="M19 6a8.5 8.5 0 0 1 0 12"/>
+            </svg>
+            <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9v6h4l5 4V5L8 9H4Z"/>
+              <path d="m16.5 9 5 6M21.5 9l-5 6"/>
+            </svg>
+          </button>
+          <button class="ghost-btn" id="restartBtn" type="button" title="重新开始（R）">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            <span>重开</span>
+          </button>
+          <button class="icon-btn" id="helpBtn" type="button" aria-label="玩法说明" title="玩法说明">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M9.7 9.2a2.4 2.4 0 1 1 3.6 2.1c-.8.5-1.3 1-1.3 2"/>
+              <circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage-layout">
+      <aside class="panel layers-panel" aria-label="三行地形导航">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow" id="layersEyebrow">THREE TERRACES</span>
+            <h2 id="layersTitle">三行地形</h2>
+          </div>
+          <span class="grid-pill" id="gridPill">7 × 5 网格</span>
+        </div>
+
+        <div class="mini-board">
+          <div class="mini-board-head">
+            <span class="eyebrow">OVERALL MAP</span>
+            <span id="miniBoardHint">整体地图 · 上 / 中 / 下三行</span>
+          </div>
+          <div class="mini-map-shell">
+            <canvas id="miniMap" class="mini-map-large" width="360" height="405" aria-label="整体地形小地图：7 列 5 行，显示墙体、地板、台阶、地图星星、木箱、压力板、闸门、彩色钥匙、彩色锁门与玩家位置"></canvas>
+          </div>
+        </div>
+
+        <div class="band-list" id="bandList">
+          <div class="band-row" data-band="top">
+            <span class="band-code">上行</span>
+            <div class="band-copy">
+              <strong>浮空回廊</strong>
+              <span>高度 +2 格 · 高台</span>
+            </div>
+            <span class="band-state">尚未抵达</span>
+          </div>
+          <div class="band-row is-active is-visited" data-band="middle" aria-current="true">
+            <span class="band-code">中行</span>
+            <div class="band-copy">
+              <strong>石堡主廊</strong>
+              <span>高度 +1 格 · 起点</span>
+            </div>
+            <span class="band-state">当前位置</span>
+          </div>
+          <div class="band-row" data-band="bottom">
+            <span class="band-code">下行</span>
+            <div class="band-copy">
+              <strong>幽谷地基</strong>
+              <span>高度 0 格 · 虚空之上</span>
+            </div>
+            <span class="band-state">尚未抵达</span>
+          </div>
+        </div>
+
+        <div class="legend-card">
+          <div class="legend-title">
+            <span class="eyebrow">MAP KEY</span>
+            <span id="legendTitle">方块与高度</span>
+          </div>
+          <ul class="legend-list">
+            <li data-legend="wall"><i class="swatch swatch-wall" aria-hidden="true"></i><span>平滑石墙</span><em>1 格高，不可翻越或跳下</em></li>
+            <li data-legend="floor"><i class="swatch swatch-path" aria-hidden="true"></i><span>平滑石地板</span><em>与石墙同系，占一格</em></li>
+            <li data-legend="stair"><i class="swatch swatch-stair" aria-hidden="true"></i><span>半格台阶</span><em>0.5 格高，可逐级上下</em></li>
+            <li data-legend="water" style="display:none"><i class="swatch swatch-water" aria-hidden="true"></i><span>积水</span><em>占格；踏入会溺水，可蒸发</em></li>
+            <li data-legend="torch" style="display:none"><i class="swatch swatch-torch" aria-hidden="true"></i><span>火炬</span><em>可同格站立；点燃经过的箭</em></li>
+            <li data-legend="box" style="display:none"><i class="swatch swatch-box" aria-hidden="true"></i><span>木箱</span><em>可推动一格，不能拉</em></li>
+            <li data-legend="plate" style="display:none"><i class="swatch swatch-plate" aria-hidden="true"></i><span>压力板</span><em>被木箱压住时保持开门</em></li>
+            <li data-legend="door" style="display:none"><i class="swatch swatch-door" aria-hidden="true"></i><span>门</span><em>占一格；压力板弹起关闭</em></li>
+            <li data-legend="key" style="display:none"><i class="swatch swatch-key" aria-hidden="true"></i><span>彩色钥匙</span><em>拾取后携带，只能开同色锁门</em></li>
+            <li data-legend="lock" style="display:none"><i class="swatch swatch-lock" aria-hidden="true"></i><span>彩色锁门</span><em>需同色钥匙，解锁后常开</em></li>
+            <li data-legend="star"><i class="swatch swatch-star" aria-hidden="true"></i><span>地图星星</span><em id="legendStarDetail">下层东侧浮岛 (5,4) · 1 星</em></li>
+            <li data-legend="void"><i class="swatch swatch-void" aria-hidden="true"></i><span>虚空</span><em>下行空格，踩空坠落</em></li>
+          </ul>
+          <div class="height-stack" id="heightStack" aria-label="高度关系：上层 +1 格，下层 0 格">
+            <span>上层 +1</span><i aria-hidden="true"></i><span>下层 0</span>
+          </div>
+        </div>
+      </aside>
+
+      <section class="viewport" id="viewport" data-floor="middle" tabindex="-1" aria-label="2.5D 三行梯田方块迷宫游戏画面">
+        <canvas id="gameCanvas" role="img" title="左键点击物体查看说明，点击压力闸门或锁门，定位对应的压力板或同色钥匙；第四关先向右一步捡弓并关闭教学，再长按鼠标右键并移到第 1～3 格选落点，按住时左键发射" aria-label="2.5D 斜视方块迷宫：墙体高 1 格、台阶高 0.5 格。第一关是 7×5 两层地图；第二关 9×7、第三关 10×9、第四关 12×11。第四关弓与箭袋放在起点右侧，向右一步拾取并弹出教学：按住鼠标右键朝上下左右瞄准，移动鼠标选择第 1～3 格落点，左键发射；箭可飞过中途水格，落点在水面才命中。站在火炬上或让箭穿过火炬会带火，火箭命中积水最多蒸发 1 格水，四向连通的水道会自动流平，湿水格会溺水。左键点击压力闸门或锁门，可高亮对应的压力板或同色钥匙。"></canvas>
+
+        <div class="viewport-top">
+          <div class="floor-chip">
+            <span class="floor-code" id="floorCode">中行</span>
+            <div class="floor-copy">
+              <strong id="floorName">石堡主廊</strong>
+              <span id="floorSub">中层 · 起点所在行（+1 格）</span>
+            </div>
+          </div>
+          <div class="viewport-badges">
+            <div class="bow-pouch" id="bowPouch" hidden aria-label="弓与箭袋：剩余 99 支箭">
+              <svg class="bow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5.5 19.5C2.8 12.6 4.4 6.4 9.5 3.5"/>
+                <path d="M5.5 19.5C12.4 22.2 18.6 20.6 21.5 15.5"/>
+                <path d="M5.5 19.5 21.5 3.5"/>
+                <path d="m17 3.5 4.5 0 0 4.5"/>
+                <path d="m8.6 16.4 1.6 4.4"/>
+                <path d="m11.1 13.9 4.4 1.6"/>
+              </svg>
+              <span class="bow-pouch-label">弓 · 箭袋</span>
+              <strong class="bow-ammo"><span id="arrowCount">99</span><small>/ 99</small></strong>
+            </div>
+            <div class="key-pouch" id="keyPouch" hidden aria-label="钥匙袋">
+              <span class="key-pouch-label">钥匙袋</span>
+              <div class="key-inventory" id="keyInventory"></div>
+            </div>
+            <div class="void-badge" id="voidBadge" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3.5 21.2 19.5H2.8L12 3.5Z"/>
+                <path d="M12 9.5v4.8"/>
+                <circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/>
+              </svg>
+              <span>脚下是虚空</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite" data-kind="info">
+          <span class="toast-dot" aria-hidden="true"></span>
+          <span id="toastText"></span>
+        </div>
+
+        <div class="viewport-bottom">
+          <div class="control-strip" aria-hidden="true">
+            <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>移动</span>
+            <i></i>
+            <span>方向键亦可</span>
+            <i></i>
+            <kbd>R</kbd><span>重开</span>
+            <span class="aim-controls" id="aimControls" hidden><i></i><kbd>右键</kbd><span>选 1～3 格</span><i></i><kbd>左键</kbd><span>发射</span></span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel guide-panel" aria-label="关卡引导">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">TUTORIAL</span>
+            <h2 id="guideTitle">新手引导</h2>
+          </div>
+          <span class="guide-progress" id="guideProgress">0 / 3</span>
+        </div>
+
+        <div class="progress-track" aria-hidden="true"><span id="progressFill"></span></div>
+
+        <section class="goal-card" aria-labelledby="goalTitle">
+          <div class="goal-head">
+            <div class="goal-title">
+              <span class="eyebrow">THREE STARS</span>
+              <h3 id="goalTitle">三星目标</h3>
+            </div>
+            <span class="goal-pill">三项各 1 ★</span>
+          </div>
+          <ul class="goal-list">
+            <li class="goal-item" data-goal="goal">
+              <span class="goal-star" aria-hidden="true">★</span>
+              <span class="goal-copy"><strong>到达终点</strong><small id="goalDetailGoal">走下台阶到下层 (3,3) 终点</small></span>
+              <span class="goal-state">未到达</span>
+            </li>
+            <li class="goal-item" data-goal="star">
+              <span class="goal-star" aria-hidden="true">★</span>
+              <span class="goal-copy"><strong>拿到地图上的星星</strong><small id="goalDetailStar">下层东侧浮岛 (5,4)</small></span>
+              <span class="goal-state">未取得</span>
+            </li>
+            <li class="goal-item is-clean" data-goal="clean">
+              <span class="goal-star" aria-hidden="true">★</span>
+              <span class="goal-copy"><strong>不使用回溯</strong><small>全程不撤回任何一步</small></span>
+              <span class="goal-state">未使用</span>
+            </li>
+          </ul>
+        </section>
+
+        <ol class="steps" id="stepList"></ol>
+
+        <div class="guide-note" id="guideNote" aria-live="polite"></div>
+
+        <section class="rewind-card" id="rewindCard" aria-labelledby="rewindTitle">
+          <div class="rewind-head">
+            <div class="rewind-title">
+              <span class="eyebrow">REWIND</span>
+              <h3 id="rewindTitle">回溯</h3>
+            </div>
+            <span class="rewind-meta" id="rewindMeta">可撤回 0 步</span>
+          </div>
+          <div class="rewind-actions">
+            <button class="rewind-btn" id="undoBtn" type="button" disabled>↶ 撤回一步</button>
+            <label class="rewind-field" for="rewindStepsInput">
+              <span>撤回</span>
+              <input id="rewindStepsInput" type="number" min="1" max="1" step="1" value="1" inputmode="numeric" aria-label="一次回溯的步数" disabled>
+              <span>步</span>
+            </label>
+            <button class="rewind-jump-btn" id="rewindJumpBtn" type="button" disabled>回溯</button>
+          </div>
+          <div class="rewind-track-head">
+            <span>或拖动进度条一次回溯多步</span>
+            <span id="rewindSliderLabel">进度 0 / 0 步</span>
+          </div>
+          <div class="rewind-range-row">
+            <span class="rewind-end">起点</span>
+            <input id="rewindSlider" type="range" min="0" max="0" step="1" value="0" aria-label="拖动进度条回溯多步" disabled>
+            <span class="rewind-end">当前</span>
+          </div>
+          <p class="rewind-hint">回溯会失去“不使用回溯”那颗星，但仍可继续走到终点。</p>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 通关弹窗 -->
+  <div class="modal-layer" id="completeModal" hidden>
+    <div class="modal-backdrop" aria-hidden="true"></div>
+    <div class="modal complete-modal" role="dialog" aria-modal="true" aria-labelledby="completeTitle">
+      <div class="complete-seal" aria-hidden="true">
+        <svg viewBox="0 0 44 46" fill="none">
+          <path d="M22 3 39 12 22 21 5 12 22 3Z" fill="#70e2d6" stroke="#091422" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M22 14.2 39 23.2 22 32.2 5 23.2 22 14.2Z" fill="#f3c86b" stroke="#091422" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M22 25.4 39 34.4 22 43.4 5 34.4 22 25.4Z" fill="#7e9bc2" stroke="#091422" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="eyebrow">LEVEL CLEARED</span>
+      <h2 id="completeTitle">回廊贯通！</h2>
+      <p class="complete-desc" id="completeDesc">你已经到达下行终点，也掌握了半格台阶与高度规则。三项三星条件：到达终点、拿到地图星星、全程不使用回溯。</p>
+
+      <div class="stars" id="completeStars" aria-label="通关评价"></div>
+
+      <div class="result-goals" id="completeGoals" aria-label="三星条件达成情况">
+        <span class="result-goal" data-goal="goal"><i class="goal-star" aria-hidden="true">★</i><span>到达终点</span></span>
+        <span class="result-goal" data-goal="star"><i class="goal-star" aria-hidden="true">★</i><span>拿到地图上的星星</span></span>
+        <span class="result-goal" data-goal="clean"><i class="goal-star" aria-hidden="true">★</i><span>不使用回溯</span></span>
+      </div>
+
+      <div class="complete-stats">
+        <div><span>用时</span><strong id="finalTime">00:00</strong></div>
+        <div><span>步数</span><strong id="finalSteps">4</strong></div>
+        <div><span id="finalHazardLabel">坠落</span><strong id="finalFalls">0</strong></div>
+        <div><span>回溯</span><strong id="finalRewinds">0</strong></div>
+      </div>
+
+      <div class="best-line" id="bestLine"></div>
+
+      <div class="modal-actions">
+        <button class="primary-btn" id="playAgainBtn" type="button">再走一次 <span>R</span></button>
+        <button class="secondary-btn" id="stayBtn" type="button">留在终点看看</button>
+      </div>
+      <p class="modal-footnote">三项条件各 1 星，通关时结算 · 按 <kbd>R</kbd> 重新开始 · 按 <kbd>Esc</kbd> 留在终点</p>
+    </div>
+  </div>
+
+  <!-- 第四关拾取弓箭教学弹窗 -->
+  <div class="modal-layer" id="bowTutorialModal" hidden>
+    <div class="modal-backdrop" data-close="bow" aria-hidden="true"></div>
+    <div class="modal bow-tutorial-modal" role="dialog" aria-modal="true" aria-labelledby="bowTutorialTitle">
+      <div class="bow-tutorial-head">
+        <span class="bow-tutorial-seal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5.5 19.5C2.8 12.6 4.4 6.4 9.5 3.5"/>
+            <path d="M5.5 19.5C12.4 22.2 18.6 20.6 21.5 15.5"/>
+            <path d="M5.5 19.5 21.5 3.5"/>
+            <path d="m17 3.5 4.5 0 0 4.5"/>
+            <path d="m8.6 16.4 1.6 4.4"/>
+            <path d="m11.1 13.9 4.4 1.6"/>
+          </svg>
+        </span>
+        <div>
+          <span class="eyebrow">BOW &amp; QUIVER · 99 ARROWS</span>
+          <h2 id="bowTutorialTitle">捡到弓与箭袋！</h2>
+          <p>已装备弓与 99 支箭。先看懂下面四步，再按住右键试射第一支。</p>
+        </div>
+      </div>
+
+      <div class="bow-tutorial-grid">
+        <section class="bow-tut-card">
+          <span class="bow-step-no">1</span>
+          <h3>按住右键瞄准</h3>
+          <p>鼠标在角色的上、下、左、右哪一边，箭就朝哪边。移到第 <b>1～3 格</b>，选择落点。</p>
+        </section>
+        <section class="bow-tut-card">
+          <span class="bow-step-no">2</span>
+          <h3>按住右键时点左键发射</h3>
+          <p>每箭消耗 <b>1 支</b>，当前共 99 支。射击<b>不计步</b>，也不会触发点物体说明。</p>
+        </section>
+        <section class="bow-tut-card">
+          <span class="bow-step-no">3</span>
+          <h3>借火炬点火</h3>
+          <p>站在火炬上，或让箭穿过火炬格，射出的箭就会<b>带火</b>。松开右键退出瞄准。</p>
+        </section>
+        <section class="bow-tut-card">
+          <span class="bow-step-no">4</span>
+          <h3>火箭蒸水</h3>
+          <p>带火的箭落到水面，每次最多蒸发 <b>1 格水</b>，余水自动流平。水道全干后再下台阶，踩水会溺水回起点。</p>
+        </section>
+      </div>
+
+      <div class="bow-tutorial-tip">
+        <span>射击不计步</span><i></i><span>每次最多蒸干 1 格水</span><i></i><span>水干后跟随金色路线</span>
+      </div>
+      <div class="modal-actions">
+        <button class="primary-btn" id="bowTutorialCloseBtn" type="button">知道了，开始试箭</button>
+      </div>
+      <p class="modal-footnote">按 <kbd>Esc</kbd> / <kbd>Enter</kbd> 也可以关闭教学</p>
+    </div>
+  </div>
+
+  <!-- 玩法说明弹窗 -->
+  <div class="modal-layer" id="helpModal" hidden>
+    <div class="modal-backdrop" data-close="help" aria-hidden="true"></div>
+    <div class="modal help-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="help-head">
+        <div>
+          <span class="eyebrow">HOW TO PLAY</span>
+          <h2 id="helpTitle">玩法说明</h2>
+        </div>
+        <button class="icon-btn help-close" id="helpCloseBtn" type="button" aria-label="关闭玩法说明" title="关闭（Esc）">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="help-grid">
+        <section class="help-block">
+          <h3>目标 · 梯田地图</h3>
+          <p>第一关是 7×5 两层地图（上层 +1、下层 0）；第二关 9×7、第三关 10×9、第四关 12×11，都是三段梯田。每关是一张单图，不是上下叠起来的楼层；顶栏可切换四关。</p>
+        </section>
+        <section class="help-block">
+          <h3>方块与高度规则</h3>
+          <p>墙与地板都是平滑石面，木箱、压力板、闸门、钥匙与锁门各占一格；墙高 1 格，半格台阶高 0.5 格。相邻高差不超过 0.5 格才能上下：可沿台阶逐级走，不能翻墙或从台沿跳下。</p>
+        </section>
+        <section class="help-block">
+          <h3>第一关 · 星星与虚空</h3>
+          <p>第一关只有两层：上层起点 (1,1) 向右两格到转角 (3,1)，向下踏台阶 (3,2) 到下层终点 (3,3)。星星在下层东侧浮岛 (5,4)；周围空格是虚空，踩空后会回到终点 (3,3)，步数与进度保留。</p>
+        </section>
+        <section class="help-block">
+          <h3>第二关 · 木箱、压力板与门</h3>
+          <p>9×7 紧凑地图。起点三面封墙，只能先向右踩压力板 (2,4)：门暂时打开，离开即关闭。从下方绕到木箱右侧，向左推 2 次把它推上压力板，门会保持打开。穿门后向上到星阁取星 (3,1)，向下到终点 (3,6)。</p>
+        </section>
+        <section class="help-block">
+          <h3>第三关 · 彩色钥匙与锁门</h3>
+          <p>10×9 紧凑地图。起点三面封墙，只能先按 D 推箱压 A 板 → 开 A 闸门去高阁取紫钥匙 (5,1) → 再把木箱从 A 板推到 B 板 → 经 B 闸门、锁门进入双翼星庭。同色锁门会消耗钥匙并永久解锁。左翼星 (2,8) 与右翼终点 (8,8) 各距观景点 (5,8) 3 步。</p>
+        </section>
+        <section class="help-block">
+          <h3>第四关 · 弓、火炬与水</h3>
+          <p>开局弓与箭袋放在起点右边 (2,6)：向右走一步自动捡起，并弹出用法教学。之后长按右键移到第 1～3 格选落点，按住右键时点左键发射；箭可飞过水面，站上火炬或让箭穿过火炬即可带火。火箭每次最多蒸发 1 格水，连通水道会自动流平；积水全干才能通过，否则会溺水回起点。</p>
+        </section>
+        <section class="help-block">
+          <h3>三颗星 · 星星与回溯</h3>
+          <p>到达终点、拿到地图星星、全程不使用回溯各得 1 星。回溯可撤回一步、输入步数或拖动进度条；使用回溯会失去第三颗星，但仍可继续通关。右侧“三星目标”实时显示状态。</p>
+        </section>
+        <section class="help-block">
+          <h3>引导 · 整体地图</h3>
+          <p>金色描边与箭头指示下一步；场景内不叠加文字，机关靠造型、颜色与徽记区分。未瞄准时左键点物体可查看说明，点压力闸门或锁门会高亮对应压力板或同色钥匙。需要先压板、取钥匙或捡弓时会先给出提示。</p>
+        </section>
+      </div>
+
+      <div class="help-keys" aria-label="快捷键一览">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键 移动</span>
+        <span><kbd>R</kbd> 重新开始</span>
+          <span><kbd>右键</kbd> 按住瞄准（选 1～3 格） · <kbd>左键</kbd> 发射（第四关）</span>
+        <span><kbd>M</kbd> 音效开关</span>
+        <span><kbd>Esc</kbd> 关闭弹窗</span>
+      </div>
+
+      <div class="help-rating">
+        <span><b>★</b> 到达终点</span>
+        <span><b>★</b> 拿到地图上的星星</span>
+        <span><b>★</b> 全程不使用回溯</span>
+        <em>三项各 1 星 · 最佳纪录按星级、再按用时保存在本机浏览器</em>
+      </div>
+
+      <div class="modal-actions">
+        <button class="primary-btn" id="helpDoneBtn" type="button">知道了，继续探索</button>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript-tip">这个游戏需要启用 JavaScript 才能运行。请在现代浏览器中打开本页面。</div>
+  </noscript>
+
+  <script src="js/level.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/character.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

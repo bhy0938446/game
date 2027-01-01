@@ -8,5 +8,6 @@ dist-runtime/
 dist-installer/
 dist-portable2/
 .layered-maze-runtime/
+.layered-maze-webview/
 *.log
 !docs/test-run.log

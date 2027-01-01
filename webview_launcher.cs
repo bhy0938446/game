@@ -16,7 +16,7 @@ internal sealed class GameForm : Form
         this.runtimeDirectory = runtimeDirectory;
         AppDomain.CurrentDomain.AssemblyResolve += ResolveRuntimeAssembly;
 
-        Assembly webFormsAssembly = Assembly.LoadFrom(Path.Combine(runtimeDirectory, "Microsoft.Web.WebView2.WinForms.dll"));
+        Assembly webFormsAssembly = Assembly.Load(File.ReadAllBytes(Path.Combine(runtimeDirectory, "Microsoft.Web.WebView2.WinForms.dll")));
         Type webViewType = webFormsAssembly.GetType("Microsoft.Web.WebView2.WinForms.WebView2", true);
         webView = Activator.CreateInstance(webViewType);
         browser = (Control)webView;
@@ -35,7 +35,7 @@ internal sealed class GameForm : Form
     {
         string fileName = new AssemblyName(args.Name).Name + ".dll";
         string path = Path.Combine(runtimeDirectory, fileName);
-        return File.Exists(path) ? Assembly.LoadFrom(path) : null;
+        return File.Exists(path) ? Assembly.Load(File.ReadAllBytes(path)) : null;
     }
 
     private async Task StartBrowser()

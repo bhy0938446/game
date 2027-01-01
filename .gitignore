@@ -2,5 +2,7 @@ node_modules/
 .cache/
 test-results/
 playwright-report/
+dist/*
+!dist/*.exe
 *.log
 !docs/test-run.log

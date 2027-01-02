@@ -130,13 +130,23 @@ try {
     rowTop && !rowTop.hidden && rowTop.display !== 'none' && rowBot && !rowBot.hidden && rowBot.display !== 'none',
     '第一关隐藏 DOM 中的中行，只显示上层与下层两项', s.bandRows);
   check(s.gridPillText === '7 × 5 网格' && s.miniMapAria.includes('7 列 5 行') &&
-    s.guideTitle === '新手引导' && s.bestKey === 'layeredMaze.best.v3',
-    '网格徽标、小地图无障碍文本、引导标题与 v3 纪录键同步为新关',
+    s.guideTitle === '基本规则' && s.hintsEnabled === false && s.hintsUsed === false &&
+    s.hintTogglePressed === 'false' && s.stepListHidden === true && s.bestKey === 'layeredMaze.best.v3',
+    '网格徽标、小地图无障碍文本、默认基础规则与提示开关同步为新关',
     [s.gridPillText, s.miniMapAria, s.guideTitle, s.bestKey]);
   check(s.stored.l1v3 === null && s.stored.l1old && s.stored.l1old.steps === 1 && s.stored.l1old.elapsedMs === 1,
     '伪造的旧键 layeredMaze.best.v2 仍在原处，新键 v3 尚未被写入', s.stored);
-  check(s.stepCards.length === 3 && s.guideProgress === '0 / 3',
-    '第一关三步教程卡片与进度 0 / 3 已加载', [s.stepCards.length, s.guideProgress]);
+  check(s.stepCards.length === 3 && s.guideProgress === '提示已关闭' && s.guideNote.includes('碰到终点就算过关'),
+    '第一关默认只显示基本规则，自动教程路线已关闭', [s.stepCards.length, s.guideProgress, s.guideNote]);
+
+  await b.click('#hintToggleBtn', 280);
+  s = await b.snapshot();
+  check(s.hintsEnabled === true && s.hintsUsed === true && s.hintTogglePressed === 'true' &&
+    s.guideTitle === '新手引导' && s.guideProgress === '0 / 3' && !s.stepListHidden && s.guideKeys.length > 0,
+    '打开提示后才显示教程卡、路线和下一步提示，并记录本局使用过提示',
+    [s.hintsEnabled, s.hintsUsed, s.guideTitle, s.guideProgress, s.guideKeys]);
+  await b.click('#hintToggleBtn', 220);
+  await restart();
 
   const cam = s.renderer.constants;
   const rad = (deg) => (deg * Math.PI) / 180;
@@ -177,7 +187,7 @@ try {
     [s.layersTitle, s.layersEyebrow, s.miniBoardHint, s.heightStackText]);
   check(s.bandRows.length === 3 && s.bandRows.every((r) => !r.hidden && r.display !== 'none'),
     '第二关三行全部显示', s.bandRows);
-  check(s.gridPillText === '9 × 7 网格' && s.guideTitle === '机关引导' &&
+  check(s.gridPillText === '9 × 7 网格' && s.guideTitle === '基本规则' &&
     s.box0 && s.box0.x === 4 && s.box0.y === 4 && s.plates[0].x === 2 && s.doors[0].x === 6,
     '第二关网格徽标、木箱 (4,4)、压力板 (2,4) 与门 (6,4) 正确', [s.gridPillText, s.guideTitle, s.box0, s.plates, s.doors]);
   check(s.stored.l2v2 === null && s.stored.l2old && s.stored.l2old.steps === 1 && s.stored.l2old.elapsedMs === 1,
@@ -190,8 +200,8 @@ try {
     s.start.x === 1 && s.start.y === 5 && s.goal.x === 8 && s.goal.y === 8 && s.star.x === 2 && s.star.y === 8,
     '第三关 10×9：起点 (1,5)、终点 (8,8)、星星 (2,8)', [s.cols, s.rows, s.start, s.goal, s.star]);
   check(s.layersTitle === '三行梯田' && s.bandRows.every((r) => !r.hidden) && s.gridPillText === '10 × 9 网格' &&
-    s.guideTitle === '锁钥引导',
-    '第三关三层 UI、网格徽标与引导标题正确', [s.layersTitle, s.gridPillText, s.guideTitle]);
+    s.guideTitle === '基本规则',
+    '第三关三层 UI、网格徽标与默认基础规则正确', [s.layersTitle, s.gridPillText, s.guideTitle]);
   check(s.stored.l3v2 === null && s.stored.l3old && s.stored.l3old.steps === 1,
     '第三关新键 level3.v2 尚未写入，旧键 level3.v1 保持伪造值', s.stored);
   const p11 = await cellPoint(1, 1, 0);
@@ -218,15 +228,15 @@ try {
     '第四关保持 12×11：起点 (1,6)、终点 (3,10)、星星 (3,2)', [s.cols, s.rows, s.goal, s.star]);
   check(!s.bowOwned && s.arrowsLeft === 0 && s.bowPouchHidden === true && s.aimControlsHidden === true,
     '第四关开局不持有弓：箭袋 HUD 与瞄准提示隐藏', [s.bowOwned, s.arrowsLeft, s.bowPouchHidden, s.aimControlsHidden]);
-  check(s.bowPickupVisible === true && s.bowPickup && s.bowPickup.x === 2 && s.bowPickup.y === 6 && s.guideKeys.join('') === 'DDDDDD',
-    '拾弓物在 (2,6) 可见，引导 D×6 走向火炬格', [s.bowPickup, s.bowPickupVisible, s.guideKeys]);
+  check(s.bowPickupVisible === true && s.bowPickup && s.bowPickup.x === 2 && s.bowPickup.y === 6 && s.guideKeys.length === 0,
+    '拾弓物在 (2,6) 可见，默认不显示路线箭头', [s.bowPickup, s.bowPickupVisible, s.guideKeys]);
   check(s.waters.length === 3 && near(s.waters[0].volume, 0.5) && near(s.waters[1].volume, 1) &&
     near(s.waters[2].volume, 0.5) && s.torches.length === 4 &&
     s.torches.some((t) => t.x === 3 && t.y === 6) && !s.torches.some((t) => t.x === 2 && t.y === 6),
     '初始水量 0.5 / 1 / 0.5，四座火炬中 (3,6) 有火把且 (2,6) 留给拾取物', [s.waters, s.torches]);
   check(s.layersTitle === '三行梯田' && s.bandRows.every((r) => !r.hidden) && s.gridPillText === '12 × 11 网格' &&
-    s.guideTitle === '炬水引导' && s.stored.l4v2 === null && s.stored.l4old && s.stored.l4old.steps === 1,
-    '第四关三层 UI、网格徽标、引导标题与新 / 旧纪录键状态正确',
+    s.guideTitle === '基本规则' && s.stored.l4v2 === null && s.stored.l4old && s.stored.l4old.steps === 1,
+    '第四关三层 UI、网格徽标、默认基础规则与新 / 旧纪录键状态正确',
     [s.layersTitle, s.gridPillText, s.guideTitle, s.stored]);
   await shoot('v09-04-level4-start.png');
 
@@ -244,9 +254,19 @@ try {
     '第一关新键 v3 记录 4 步 2★；旧键 v2 仍为伪造值，未被读取或覆盖', [s.stored.l1v3, s.stored.l1old]);
 
   await restart();
+  await b.click('#hintToggleBtn', 220);
+  await move('ddss');
+  await sleep(850);
+  s = await b.snapshot();
+  check(s.modal === 'complete' && s.hintsUsed === true && s.starsOn === 1 &&
+    s.resultGoals.map((g) => g.done).join(',') === 'true,false,false' && s.completeDesc.includes('不使用提示'),
+    '打开提示后到达终点：第三颗星消失，通关说明改为不使用提示',
+    [s.starsOn, s.hintsUsed, s.resultGoals, s.completeDesc]);
+
+  await restart();
   s = await b.snapshot();
   check(s.x === 1 && s.y === 1 && s.steps === 0 && s.modal === null && s.layerKey === 'top' &&
-    s.starCollected === false, '第一关重新开始回到上层起点', [s.x, s.y, s.steps, s.modal, s.layerKey, s.starCollected]);
+    s.starCollected === false && s.hintsUsed === false, '第一关重新开始回到上层起点并重置提示记录', [s.x, s.y, s.steps, s.modal, s.layerKey, s.starCollected, s.hintsUsed]);
   await move('ddddsss');
   s = await b.snapshot();
   check(s.x === 5 && s.y === 4 && s.layerKey === 'bottom' && s.starCollected === true &&
@@ -273,7 +293,7 @@ try {
     '虚空重生触发终点结算 2★；3★ 最佳纪录仍保留', [s.modal, s.finished, s.starsOn, s.stored.l1v3]);
 
   /* ------------------------------------------------------------------ */
-  log('\n[3] 第二关：门定位、推箱 2 次、2★ 18 步、3★ 32 步、回溯 1★');
+  log('\n[3] 第二关：门定位、推箱 2 次、2★ 18 步、3★ 32 步、回溯仍保留不使用提示星');
   await switchLevel('level-2');
   s = await b.snapshot();
   let pt = await cellPoint(6, 4, 0.5);
@@ -291,19 +311,19 @@ try {
   await move('d');
   s = await b.snapshot();
   check(s.x === 2 && s.y === 4 && s.steps === 1 && s.pressedPlates.join(',') === 'a' &&
-    s.openDoorIds.join(',') === s.doors[0].id && s.guideKeys.join('') === 'DSDDW',
-    'D 踏上压力板 (2,4)：门临时打开，引导 DSDDW', [s.x, s.y, s.steps, s.pressedPlates, s.openDoorIds, s.guideKeys]);
+    s.openDoorIds.join(',') === s.doors[0].id && s.guideKeys.length === 0,
+    'D 踏上压力板 (2,4)：门临时打开，地图不显示自动路线', [s.x, s.y, s.steps, s.pressedPlates, s.openDoorIds, s.guideKeys]);
   await move('dsddw');
   s = await b.snapshot();
   check(s.x === 5 && s.y === 4 && s.steps === 6 && s.box.x === 4 && s.box.y === 4 && s.stepIndex === 2 &&
-    s.guideKeys.length === 0 && s.guideNote.includes('按 A 两次'),
-    'D S D D W 绕到木箱右侧 (5,4)：6 步；木箱未动，引导要求按 A 两次', [s.x, s.y, s.steps, s.box, s.stepIndex, s.guideKeys, s.guideNote]);
+    s.guideKeys.length === 0 && s.guideNote.includes('碰到终点就算过关'),
+    'D S D D W 绕到木箱右侧 (5,4)：6 步；右侧仍只显示基本规则', [s.x, s.y, s.steps, s.box, s.stepIndex, s.guideKeys, s.guideNote]);
   await move('aa');
   s = await b.snapshot();
   check(s.x === 3 && s.y === 4 && s.box.x === 2 && s.box.y === 4 && s.boxPlates.join(',') === 'a' &&
     s.pressedPlates.join(',') === 'a' && s.openDoorIds.join(',') === s.doors[0].id && s.steps === 8 &&
-    s.guideKeys.join('') === 'DDDDSSAAAA',
-    'AA 向左推箱 2 次到 (2,4) 压力板：门保持打开，8 步，引导 DDDDSSAAAA',
+    s.guideKeys.length === 0,
+    'AA 向左推箱 2 次到 (2,4) 压力板：门保持打开，8 步，仍不显示自动路线',
     [s.x, s.y, s.box, s.boxPlates, s.pressedPlates, s.openDoorIds, s.steps, s.guideKeys]);
   await shoot('v09-06-level2-box-on-plate.png');
 
@@ -349,14 +369,14 @@ try {
   await sleep(850);
   s = await b.snapshot();
   check(s.modal === 'complete' && s.steps === 18 && s.rewinds === 1 && s.starCollected === false &&
-    s.starsOn === 1 && s.resultGoals.map((g) => g.done).join(',') === 'true,false,false' &&
+    s.starsOn === 2 && s.resultGoals.map((g) => g.done).join(',') === 'true,false,true' &&
     s.finalRewinds === '1',
-    '使用过回溯且未取星的强制通关：18 步、1 回溯、仅 1★', [s.steps, s.rewinds, s.starsOn, s.resultGoals, s.finalRewinds]);
+    '使用过回溯且未取星的强制通关：18 步、1 回溯、保留不使用提示星', [s.steps, s.rewinds, s.starsOn, s.resultGoals, s.finalRewinds]);
   check(s.stored.l2v2 && s.stored.l2v2.stars === 3 && s.stored.l2v2.steps === 32,
     '1★ 通关不会覆盖已有的 3★ 最佳纪录', s.stored.l2v2);
 
   /* ------------------------------------------------------------------ */
-  log('\n[4] 第三关：锁门定位、A→钥匙→B→锁门、3★ 38 步、锁门回溯与 1★');
+  log('\n[4] 第三关：锁门定位、A→钥匙→B→锁门、3★ 38 步、锁门回溯');
   await switchLevel('level-3');
   s = await b.snapshot();
   pt = await cellPoint(5, 7, 0.5);
@@ -393,8 +413,8 @@ try {
   s = await b.snapshot();
   check(s.x === 1 && s.y === 5 && s.steps === 20 && s.stepIndex === 2 && s.box.x === 3 && s.box.y === 5 &&
     s.keysHeld.join(',') === 'violet-key' && s.guideKeys.length === 0 &&
-    s.guideNote.includes('按 D 两次把木箱从 A 板推到 B 板'),
-    '取钥匙后 DSSSAAAASA 原路返回木箱左侧 (1,5)：累计 20 步；引导要求按 D 两次把箱推到 B 板',
+    s.guideNote.includes('碰到终点就算过关'),
+    '取钥匙后 DSSSAAAASA 原路返回木箱左侧 (1,5)：累计 20 步；右侧仍只显示基本规则',
     [s.x, s.y, s.steps, s.stepIndex, s.box, s.keysHeld, s.guideKeys, s.guideNote]);
   await move('dd');
   s = await b.snapshot();
@@ -407,7 +427,7 @@ try {
   s = await b.snapshot();
   check(s.x === 5 && s.y === 8 && s.steps === 29 && s.unlockedLocks.join(',') === 'violet-lock' &&
     s.keysHeld.length === 0 && s.keysTaken.join(',') === 'violet-key' &&
-    s.keyChips.some((c) => c.state === 'used') && s.guideKeys.join('') === 'DDD',
+    s.keyChips.some((c) => c.state === 'used') && s.guideKeys.length === 0,
     'WDDSSSS 经 B 闸门下楼、进入锁门并消耗紫钥匙，抵达下层观景点 (5,8)：29 步，钥匙袋显示已用',
     [s.x, s.y, s.steps, s.unlockedLocks, s.keysHeld, s.keyChips, s.guideKeys]);
   await move('aaa');
@@ -425,7 +445,7 @@ try {
   check(s.stored.l3old && s.stored.l3old.steps === 1 && s.stored.l3old.elapsedMs === 1,
     '第三关旧键 level3.v1 保持伪造值，未被读取或覆盖', s.stored.l3old);
 
-  log('\n[4b] 第三关：在锁门内回溯一步 → 锁门与钥匙复原 → 1★ 通关');
+  log('\n[4b] 第三关：在锁门内回溯一步 → 锁门与钥匙复原 → 保留不使用提示星通关');
   await restart();
   await move('dwddddwwaw');
   await move('dsssaaaasa');
@@ -446,8 +466,8 @@ try {
     s.keysHeld.join(',') === 'violet-key' && s.keysTaken.join(',') === 'violet-key' &&
     s.keyChips.some((c) => c.state === 'held'),
     '撤回进入锁门的一步：回到台阶 (5,6)、锁门重新锁住、紫钥匙回到手中', [s.x, s.y, s.steps, s.rewinds, s.unlockedLocks, s.keysHeld, s.keyChips]);
-  check(s.toastText.includes('钥匙与锁门已复原') && s.toastText.includes('失去“不使用回溯”星'),
-    '回溯提示钥匙与锁门复原，并说明失去第三颗星', s.toastText);
+  check(s.toastText.includes('钥匙与锁门已复原') && s.toastText.includes('回溯不影响“不使用提示”星'),
+    '回溯提示钥匙与锁门复原，并说明不影响不使用提示星', s.toastText);
 
   await move('ss');
   s = await b.snapshot();
@@ -458,11 +478,11 @@ try {
   await sleep(850);
   s = await b.snapshot();
   check(s.modal === 'complete' && s.x === 8 && s.y === 8 && s.steps === 32 && s.rewinds === 1 &&
-    s.starCollected === false && s.starsOn === 1 &&
-    s.resultGoals.map((g) => g.done).join(',') === 'true,false,false' && s.finalRewinds === '1',
-    '不取星 + 1 次回溯的通关：32 步、1★，结算只点亮“到达终点”', [s.x, s.y, s.steps, s.rewinds, s.starsOn, s.resultGoals]);
+    s.starCollected === false && s.starsOn === 2 &&
+    s.resultGoals.map((g) => g.done).join(',') === 'true,false,true' && s.finalRewinds === '1',
+    '不取星 + 1 次回溯的通关：32 步、2★，结算点亮到达终点与不使用提示', [s.x, s.y, s.steps, s.rewinds, s.starsOn, s.resultGoals]);
   check(s.stored.l3v2 && s.stored.l3v2.stars === 3 && s.stored.l3v2.steps === 38,
-    '第三关 1★ 通关不覆盖已有 3★（38 步）最佳纪录', s.stored.l3v2);
+    '第三关 2★ 通关不覆盖已有 3★（38 步）最佳纪录', s.stored.l3v2);
 
   /* ------------------------------------------------------------------ */
   log('\n[5] 第四关：拾弓教学、鼠标瞄准、两发蒸水、2★ 14 步与 3★ 30 步');
@@ -486,7 +506,7 @@ try {
     s.bowPickupVisible === false && s.modal === 'bowTutorial' && s.bowTutorialOpen === true,
     '第一步 D 到 (2,6) 自动拾弓：99 支箭、HUD 出现、拾取物消失、弹出教学',
     [s.x, s.y, s.steps, s.bowOwned, s.arrowsLeft, s.arrowHud, s.bowPouchHidden, s.aimControlsHidden, s.bowPickupVisible, s.modal]);
-  check(s.guideKeys.join('') === 'DDDDD', '拾弓后主线引导余下 D×5', s.guideKeys);
+  check(s.guideKeys.length === 0, '拾弓后默认仍不显示主线箭头', s.guideKeys);
   const bowTutText = await b.evalJs("document.getElementById('bowTutorialModal').innerText");
   check(bowTutText.includes('捡到弓与箭袋') && bowTutText.includes('按住右键瞄准') &&
     bowTutText.includes('射击不计步') && bowTutText.includes('每次最多蒸干 1 格水'),
@@ -505,8 +525,8 @@ try {
   await move('ddddd');
   s = await b.snapshot();
   check(s.x === 7 && s.y === 6 && s.steps === 6 && s.stepIndex === 1 &&
-    s.guideKeys.length === 0 && s.guideNote.includes('长按右键'),
-    '沿中行走到火炬格 (7,6)：6 步；引导切为鼠标操作提示', [s.x, s.y, s.steps, s.stepIndex, s.guideKeys, s.guideNote]);
+    s.guideKeys.length === 0 && s.guideNote.includes('碰到终点就算过关'),
+    '沿中行走到火炬格 (7,6)：6 步；右侧仍只显示基本规则', [s.x, s.y, s.steps, s.stepIndex, s.guideKeys, s.guideNote]);
 
   pt = await waterPoint(7, 7); await holdAim(pt); s = await b.snapshot();
   check(s.aim.active && s.aim.dirKey === 'S' && s.aim.range === 1, '瞄准水格 (7,7)：方向 S、范围 1', s.aim);
@@ -561,7 +581,7 @@ try {
     '第二发命中 (7,8)：三格水全部归零，提示水道已清空', [s.waters, s.watersTotal, s.toastText]);
   await releaseAim();
   s = await b.snapshot();
-  check(s.guideKeys.join('') === 'SS', '水道清空后引导重新出现：S S 进入已干水道', s.guideKeys);
+  check(s.guideKeys.length === 0, '水道清空后仍不自动显示路线箭头', s.guideKeys);
   await shoot('v09-13-level4-water-cleared.png');
 
   await move('ss');
@@ -606,8 +626,8 @@ try {
   check(s.x === 1 && s.y === 6 && s.steps === 0 && s.bowOwned === false && s.arrowsLeft === 0 &&
     s.bowPouchHidden === true && s.aimControlsHidden === true && s.bowPickupVisible === true && s.rewinds === 2,
     '再撤回一步：回到拾取前，弓与箭袋回到原位、HUD 隐藏、箭数 0', [s.x, s.y, s.steps, s.bowOwned, s.arrowsLeft, s.bowPickupVisible, s.bowPouchHidden]);
-  check(s.toastText.includes('弓与箭袋回到原位') && s.guideKeys.join('') === 'DDDDDD',
-    '回溯提示弓与箭袋回到原位，引导重新为 D×6', [s.toastText, s.guideKeys]);
+  check(s.toastText.includes('弓与箭袋回到原位') && s.guideKeys.length === 0,
+    '回溯提示弓与箭袋回到原位，路线箭头保持关闭', [s.toastText, s.guideKeys]);
 
   await restart();
   await b.press('d', 520);
@@ -665,16 +685,16 @@ try {
   await move('ssss');
   s = await b.snapshot();
   check(s.x === 7 && s.y === 6 && s.steps === 22 && s.stepIndex === 1 &&
-    s.watersTotal === 2 && s.guideKeys.length === 0 && s.guideNote.includes('长按右键'),
-    '取星后回到火炬格 (7,6)：22 步、水仍为 2 格，引导切回右键蒸水', [s.x, s.y, s.steps, s.watersTotal, s.guideKeys, s.guideNote]);
+    s.watersTotal === 2 && s.guideKeys.length === 0 && s.guideNote.includes('碰到终点就算过关'),
+    '取星后回到火炬格 (7,6)：22 步、水仍为 2 格，右侧仍只显示基本规则', [s.x, s.y, s.steps, s.watersTotal, s.guideKeys, s.guideNote]);
   for (let i = 0; i < 2; i++) {
     pt = await waterPoint(7, 8); await holdAim(pt);
     await fireWhileHeld(900); await releaseAim();
   }
   s = await b.snapshot();
   check(s.watersTotal < 1e-6 && s.arrowsLeft === 97 && s.steps === 22 &&
-    s.guideKeys.join('') === 'SS',
-    '3★ 路线两发火箭清空水道：箭袋 97、步数仍为 22、引导 S S', [s.watersTotal, s.arrowsLeft, s.steps, s.guideKeys]);
+    s.guideKeys.length === 0,
+    '路线两发火箭清空水道：箭袋 97、步数仍为 22、路线箭头保持关闭', [s.watersTotal, s.arrowsLeft, s.steps, s.guideKeys]);
   await move('ssss');
   await move('aaaa');
   await sleep(850);

@@ -101,6 +101,8 @@
       falls: 0,
       starCollected: false,
       rewinds: 0,
+      hintsEnabled: false,
+      hintsUsed: false,
       history: [],
       startedAt: null,
       elapsedMs: 0,
@@ -132,6 +134,8 @@
         soundBtn: document.getElementById('soundBtn'),
         restartBtn: document.getElementById('restartBtn'),
         helpBtn: document.getElementById('helpBtn'),
+        hintToggleBtn: document.getElementById('hintToggleBtn'),
+        hintToggleLabel: document.getElementById('hintToggleLabel'),
         floorCode: document.getElementById('floorCode'),
         floorName: document.getElementById('floorName'),
         floorSub: document.getElementById('floorSub'),
@@ -367,6 +371,10 @@
       this.dom.helpBtn.addEventListener('click', function () {
         self.dom.helpBtn.blur();
         self.openHelp();
+      });
+      if (this.dom.hintToggleBtn) this.dom.hintToggleBtn.addEventListener('click', function () {
+        self.dom.hintToggleBtn.blur();
+        self.toggleHints();
       });
       this.dom.soundBtn.addEventListener('click', function () {
         self.dom.soundBtn.blur();
@@ -867,9 +875,29 @@
       }
     },
 
+    syncHintsUI() {
+      const enabled = !!this.state.hintsEnabled;
+      const btn = this.dom.hintToggleBtn;
+      if (!btn) return;
+      if (this.dom.guideTitle) this.dom.guideTitle.textContent = enabled ? LEVEL.guideTitle : '基本规则';
+      btn.setAttribute('aria-pressed', String(enabled));
+      btn.disabled = !!this.state.finished;
+      btn.title = enabled ? '关闭下一步提示' : '打开下一步提示';
+      if (this.dom.hintToggleLabel) this.dom.hintToggleLabel.textContent = enabled ? '关闭提示' : '打开提示';
+    },
+
     syncStepDom() {
       const st = this.state;
       const total = TUTORIAL.length;
+      if (!st.hintsEnabled) {
+        this.dom.stepList.hidden = true;
+        this.dom.guideProgress.textContent = '提示已关闭';
+        this.dom.progressFill.style.width = '0%';
+        this.dom.guideNote.innerHTML = '<span class="note-badge">i</span><span>基本规则：用 WASD 或方向键移动，碰到终点就算过关。地图星星是额外目标，按 <kbd>R</kbd> 可以重开。需要时点击“打开提示”。</span>';
+        this.dom.guideNote.classList.remove('is-warn');
+        return;
+      }
+      this.dom.stepList.hidden = false;
       const doneCount = Math.min(st.stepIndex, total);
       this.dom.guideProgress.textContent = doneCount + ' / ' + total;
       this.dom.progressFill.style.width = ((doneCount / total) * 100) + '%';
@@ -1018,8 +1046,8 @@
           text: st.starCollected ? '已取得' : '未取得',
           cls: st.starCollected ? 'is-met' : ''
         },
-        clean: st.rewinds > 0
-          ? { text: '已回溯 ' + st.rewinds + ' 步', cls: 'is-lost' }
+        clean: st.hintsUsed
+          ? { text: '已使用提示', cls: 'is-lost' }
           : (st.finished ? { text: '未使用', cls: 'is-met' } : { text: '未使用', cls: 'is-clean' })
       };
       for (const item of this.dom.goalItems) {
@@ -1034,7 +1062,7 @@
       const finalDone = {
         goal: st.finished,
         star: st.starCollected,
-        clean: st.finished && st.rewinds === 0
+        clean: st.finished && !st.hintsUsed
       };
       for (const chip of this.dom.completeGoals || []) {
         const key = chip.getAttribute('data-goal');
@@ -1291,7 +1319,7 @@
       if (waterSig !== hadWaterSig) note += ' · 积水已复原';
       if (typeof hadArrows === 'number' && hadArrows !== st.arrowsLeft) note += ' · 箭袋已复原';
       if (hadBow && !st.bowOwned) note += ' · 弓与箭袋回到原位';
-      this.showToast(note + ' · 失去“不使用回溯”星', 'info', 2600);
+      this.showToast(note + ' · 回溯不影响“不使用提示”星', 'info', 2600);
       if (this.dom.rewindStepsInput) this.dom.rewindStepsInput.value = '1';
       return true;
     },
@@ -1311,7 +1339,7 @@
       this.renderer.emitBurst(band, sx, sy, [255, 212, 114], now, { count: 22, altColor: [255, 248, 222], topZ: topZ });
       this.audio.star();
       let msg = '拿到地图星星 ★';
-      msg += st.rewinds > 0 ? ' · 已使用回溯，本局最高 2 星' : ' · 再抵达终点即可三星';
+      msg += st.hintsUsed ? ' · 已使用提示，本局最高 2 星' : ' · 再抵达终点即可三星';
       this.showToast(msg, 'success', 2600);
     },
 
@@ -1877,6 +1905,7 @@
       if (now == null) now = performance.now();
       this.syncHudNumbers(now);
       this.syncLayerUI();
+      this.syncHintsUI();
       this.syncStepDom();
       this.syncStarGoals();
       this.syncInventoryUI();
@@ -1886,6 +1915,10 @@
 
     updateGuide() {
       const st = this.state;
+      if (!st.hintsEnabled) {
+        st.guidePath = [];
+        return;
+      }
       if (st.stepIndex >= TUTORIAL.length) {
         st.guidePath = [];
         return;
@@ -2391,7 +2424,7 @@
       const conditions = {
         goal: st.finished,
         star: st.starCollected,
-        clean: st.rewinds === 0
+        clean: !st.hintsUsed
       };
       const stars = (conditions.goal ? 1 : 0) + (conditions.star ? 1 : 0) + (conditions.clean ? 1 : 0);
       const stats = {
@@ -2401,7 +2434,8 @@
         drowns: st.drowns || 0,
         stars: stars,
         rewinds: st.rewinds,
-        starCollected: st.starCollected
+        starCollected: st.starCollected,
+        hintsUsed: st.hintsUsed
       };
       const prev = this.loadBest();
       const better = !prev ||
@@ -2418,7 +2452,7 @@
         starsHtml += '<span class="star' + (i < stars ? ' is-on' : '') + '" style="--star-i:' + i + '">★</span>';
       }
       this.dom.completeStars.innerHTML = starsHtml;
-      this.dom.completeStars.setAttribute('aria-label', '通关评价：' + stars + ' 星，共 3 星。到达终点、拿到地图星星、不使用回溯三项各 1 星');
+      this.dom.completeStars.setAttribute('aria-label', '通关评价：' + stars + ' 星，共 3 星。到达终点、拿到地图星星、不使用提示三项各 1 星');
       this.dom.finalTime.textContent = formatTime(stats.elapsedMs);
       this.dom.finalSteps.textContent = String(stats.steps);
       const hazardIsDrown = LEVEL.waters.length > 0;
@@ -2569,6 +2603,20 @@
       this.syncSoundButton();
       this.showToast(on ? '音效已开启' : '音效已关闭', 'info', 1200);
       if (on) this.audio.click();
+    },
+
+    toggleHints() {
+      const st = this.state;
+      if (st.modal || st.phase !== 'idle' || st.finished) return;
+      st.hintsEnabled = !st.hintsEnabled;
+      if (st.hintsEnabled) st.hintsUsed = true;
+      this.updateGuide();
+      this.syncAll(performance.now());
+      this.showToast(
+        st.hintsEnabled ? '提示已打开 · 本局不再获得“不使用提示”星' : '提示已关闭 · 仍可继续探索',
+        'info',
+        2200
+      );
     },
 
     /* ------------------------------------------------------------------ */

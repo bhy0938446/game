@@ -1594,7 +1594,7 @@
           niceAmount(surface) + ' 格。踏入会溺水；带火的箭落水最多蒸发 1 格水，余水自动流平。';
       }
       if (hit.kind === 'star') return '地图星星 · 到达终点前拾取可多获得 1 星；星星不阻挡通行。';
-      if (hit.kind === 'goal') return '终点 · 走入后立即完成本关并结算；三星 = 到达终点 + 地图星星 + 全程不使用回溯。';
+      if (hit.kind === 'goal') return '终点 · 走入后立即完成本关并结算；三星 = 到达终点 + 地图星星 + 全程不使用提示。';
       if (hit.kind === 'bowPickup') return '弓与箭袋 · 内含 99 支箭。向右走下一步即可拾取；拾取后按住鼠标右键瞄准第 1～3 格，再点左键发射。';
       if (hit.kind === 'start') return '起点 · 本关出发点；当前重生点是 (' + LEVEL.respawn.x + ',' + LEVEL.respawn.y + ')。';
       if (hit.kind === 'stair') {
@@ -2294,6 +2294,7 @@
     /* ---------------- 引导覆盖层 ---------------- */
 
     drawGuideOverlay(ctx, state, now) {
+      if (!state.hintsEnabled) return;
       if (state.stepIndex >= LEVEL.tutorial.length) return;
       if (state.phase === 'falling' || state.phase === 'drowning') return;
       const path = state.guidePath || [];
@@ -2398,6 +2399,7 @@
     }
 
     drawBeaconOverlay(ctx, state, now) {
+      if (!state.hintsEnabled) return;
       if (state.stepIndex >= LEVEL.tutorial.length || state.phase === 'falling' || state.phase === 'drowning') return;
       const path = state.guidePath || [];
       if (!path.length) return;

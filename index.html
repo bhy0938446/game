@@ -202,7 +202,12 @@
             <span class="eyebrow">TUTORIAL</span>
             <h2 id="guideTitle">新手引导</h2>
           </div>
-          <span class="guide-progress" id="guideProgress">0 / 3</span>
+          <div class="guide-tools">
+            <button class="hint-toggle" id="hintToggleBtn" type="button" aria-pressed="false" title="打开下一步提示">
+              <span class="hint-toggle-dot" aria-hidden="true"></span><span id="hintToggleLabel">打开提示</span>
+            </button>
+            <span class="guide-progress" id="guideProgress">提示已关闭</span>
+          </div>
         </div>
 
         <div class="progress-track" aria-hidden="true"><span id="progressFill"></span></div>
@@ -228,7 +233,7 @@
             </li>
             <li class="goal-item is-clean" data-goal="clean">
               <span class="goal-star" aria-hidden="true">★</span>
-              <span class="goal-copy"><strong>不使用回溯</strong><small>全程不撤回任何一步</small></span>
+              <span class="goal-copy"><strong>不使用提示</strong><small>全程不打开下一步提示</small></span>
               <span class="goal-state">未使用</span>
             </li>
           </ul>
@@ -264,7 +269,7 @@
             <input id="rewindSlider" type="range" min="0" max="0" step="1" value="0" aria-label="拖动进度条回溯多步" disabled>
             <span class="rewind-end">当前</span>
           </div>
-          <p class="rewind-hint">回溯会失去“不使用回溯”那颗星，但仍可继续走到终点。</p>
+          <p class="rewind-hint">回溯可以撤销已走的步骤，不影响“不使用提示”这颗星。</p>
         </section>
       </aside>
     </main>
@@ -283,14 +288,14 @@
       </div>
       <span class="eyebrow">LEVEL CLEARED</span>
       <h2 id="completeTitle">回廊贯通！</h2>
-      <p class="complete-desc" id="completeDesc">你已经到达下行终点，也掌握了半格台阶与高度规则。三项三星条件：到达终点、拿到地图星星、全程不使用回溯。</p>
+      <p class="complete-desc" id="completeDesc">你已经到达下行终点，也掌握了半格台阶与高度规则。三项三星条件：到达终点、拿到地图星星、全程不使用提示。</p>
 
       <div class="stars" id="completeStars" aria-label="通关评价"></div>
 
       <div class="result-goals" id="completeGoals" aria-label="三星条件达成情况">
         <span class="result-goal" data-goal="goal"><i class="goal-star" aria-hidden="true">★</i><span>到达终点</span></span>
         <span class="result-goal" data-goal="star"><i class="goal-star" aria-hidden="true">★</i><span>拿到地图上的星星</span></span>
-        <span class="result-goal" data-goal="clean"><i class="goal-star" aria-hidden="true">★</i><span>不使用回溯</span></span>
+        <span class="result-goal" data-goal="clean"><i class="goal-star" aria-hidden="true">★</i><span>不使用提示</span></span>
       </div>
 
       <div class="complete-stats">
@@ -408,11 +413,11 @@
         </section>
         <section class="help-block">
           <h3>三颗星 · 星星与回溯</h3>
-          <p>到达终点、拿到地图星星、全程不使用回溯各得 1 星。回溯可撤回一步、输入步数或拖动进度条；使用回溯会失去第三颗星，但仍可继续通关。右侧“三星目标”实时显示状态。</p>
+          <p>到达终点、拿到地图星星、全程不使用提示各得 1 星。回溯可撤回一步、输入步数或拖动进度条，回溯不会影响第三颗星。右侧“三星目标”实时显示状态。</p>
         </section>
         <section class="help-block">
-          <h3>引导 · 整体地图</h3>
-          <p>金色描边与箭头指示下一步；场景内不叠加文字，机关靠造型、颜色与徽记区分。未瞄准时左键点物体可查看说明，点压力闸门或锁门会高亮对应压力板或同色钥匙。需要先压板、取钥匙或捡弓时会先给出提示。</p>
+          <h3>基本规则 · 过关方式</h3>
+          <p>WASD 或方向键移动，碰到本关终点就算过关。墙体不能翻越，半格台阶可以逐级上下，虚空和积水会触发对应的重生规则。地图星星是额外目标。右侧“打开提示”后才会显示下一步路线，打开过提示会失去“不使用提示”这颗星。</p>
         </section>
       </div>
 
@@ -427,7 +432,7 @@
       <div class="help-rating">
         <span><b>★</b> 到达终点</span>
         <span><b>★</b> 拿到地图上的星星</span>
-        <span><b>★</b> 全程不使用回溯</span>
+        <span><b>★</b> 全程不使用提示</span>
         <em>三项各 1 星 · 最佳纪录按星级、再按用时保存在本机浏览器</em>
       </div>
 

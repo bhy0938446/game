@@ -4,38 +4,11 @@
   "private": true,
   "description": "层渊回廊 · 零运行时依赖的 2.5D 方块迷宫小游戏",
   "scripts": {
-    "start": "electron .",
-    "build:win": "electron-builder --win nsis",
     "test:logic": "node tests/validate.mjs",
     "test:e2e": "node tests/smoke.mjs",
     "test": "node tests/validate.mjs && node tests/smoke.mjs"
   },
   "devDependencies": {
-    "electron": "^39.2.7",
-    "electron-builder": "^26.0.12",
     "playwright-core": "1.66.1"
-  },
-  "main": "main.cjs",
-  "build": {
-    "appId": "com.bhy0938446.layeredmaze",
-    "productName": "层渊回廊",
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "index.html",
-      "styles.css",
-      "js/**/*",
-      "package.json",
-      "main.cjs"
-    ],
-    "win": {
-      "target": "nsis"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true
-    }
   }
 }

@@ -1,0 +1,16 @@
+{
+  "id": "demo-room-graph",
+  "seed": 20270101,
+  "cols": 32,
+  "rows": 24,
+  "roomCount": 12,
+  "roomPadding": 1,
+  "roomSize": {
+    "minWidth": 3,
+    "maxWidth": 6,
+    "minHeight": 3,
+    "maxHeight": 5
+  },
+  "loopChance": 0.18,
+  "compact": true
+}

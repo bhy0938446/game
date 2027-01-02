@@ -1,0 +1,234 @@
+{
+  "id": "demo-room-graph",
+  "seed": 20270101,
+  "algorithm": "room-graph-v1",
+  "cols": 29,
+  "rows": 21,
+  "grid": [
+    "                     ####    ",
+    "          ####    ####..#    ",
+    "          #..#####.....*#    ",
+    "###########.S.......###.#    ",
+    "#.......................#    ",
+    "######.......#####..####     ",
+    "     ##.####.#  ##..#        ",
+    "      #.# ##.####...#        ",
+    "      #.# #.........#        ",
+    "      #.# #.#####...#        ",
+    "      #.# #.#   ##..#        ",
+    "   ####.###.######..#        ",
+    "  #.................#########",
+    "  #.#######.................#",
+    "  #.#      #........####..G.#",
+    "  #.#      ########.#  #....#",
+    " ##.#             #.#  ######",
+    " #..#             #.#        ",
+    " #..#             #.#        ",
+    " #..#             #.#        ",
+    " ####             ###        "
+  ],
+  "points": {
+    "start": {
+      "x": 12,
+      "y": 3
+    },
+    "goal": {
+      "x": 26,
+      "y": 14
+    },
+    "star": {
+      "x": 23,
+      "y": 2
+    }
+  },
+  "rooms": [
+    {
+      "id": "room-01",
+      "x": 10,
+      "y": 1,
+      "width": 4,
+      "height": 5
+    },
+    {
+      "id": "room-02",
+      "x": 16,
+      "y": 6,
+      "width": 4,
+      "height": 5
+    },
+    {
+      "id": "room-03",
+      "x": 10,
+      "y": 7,
+      "width": 3,
+      "height": 3
+    },
+    {
+      "id": "room-04",
+      "x": 4,
+      "y": 11,
+      "width": 5,
+      "height": 3
+    },
+    {
+      "id": "room-05",
+      "x": 0,
+      "y": 3,
+      "width": 3,
+      "height": 3
+    },
+    {
+      "id": "room-06",
+      "x": 23,
+      "y": 12,
+      "width": 6,
+      "height": 5
+    },
+    {
+      "id": "room-07",
+      "x": 21,
+      "y": 0,
+      "width": 4,
+      "height": 4
+    },
+    {
+      "id": "room-08",
+      "x": 11,
+      "y": 12,
+      "width": 5,
+      "height": 4
+    },
+    {
+      "id": "room-09",
+      "x": 1,
+      "y": 16,
+      "width": 4,
+      "height": 5
+    },
+    {
+      "id": "room-10",
+      "x": 5,
+      "y": 4,
+      "width": 4,
+      "height": 3
+    },
+    {
+      "id": "room-11",
+      "x": 18,
+      "y": 16,
+      "width": 3,
+      "height": 5
+    },
+    {
+      "id": "room-12",
+      "x": 17,
+      "y": 12,
+      "width": 4,
+      "height": 3
+    }
+  ],
+  "corridors": [
+    {
+      "from": "room-01",
+      "to": "room-03",
+      "distance": 6,
+      "loop": false
+    },
+    {
+      "from": "room-01",
+      "to": "room-10",
+      "distance": 7,
+      "loop": false
+    },
+    {
+      "from": "room-03",
+      "to": "room-02",
+      "distance": 7,
+      "loop": false
+    },
+    {
+      "from": "room-02",
+      "to": "room-12",
+      "distance": 6,
+      "loop": false
+    },
+    {
+      "from": "room-12",
+      "to": "room-11",
+      "distance": 5,
+      "loop": false
+    },
+    {
+      "from": "room-10",
+      "to": "room-05",
+      "distance": 7,
+      "loop": false
+    },
+    {
+      "from": "room-12",
+      "to": "room-08",
+      "distance": 7,
+      "loop": false
+    },
+    {
+      "from": "room-10",
+      "to": "room-04",
+      "distance": 8,
+      "loop": false
+    },
+    {
+      "from": "room-12",
+      "to": "room-06",
+      "distance": 8,
+      "loop": false
+    },
+    {
+      "from": "room-04",
+      "to": "room-09",
+      "distance": 9,
+      "loop": false
+    },
+    {
+      "from": "room-02",
+      "to": "room-07",
+      "distance": 11,
+      "loop": false
+    },
+    {
+      "from": "room-01",
+      "to": "room-12",
+      "distance": 17,
+      "loop": true
+    },
+    {
+      "from": "room-02",
+      "to": "room-04",
+      "distance": 16,
+      "loop": true
+    },
+    {
+      "from": "room-02",
+      "to": "room-11",
+      "distance": 11,
+      "loop": true
+    },
+    {
+      "from": "room-03",
+      "to": "room-12",
+      "distance": 13,
+      "loop": true
+    },
+    {
+      "from": "room-05",
+      "to": "room-07",
+      "distance": 24,
+      "loop": true
+    }
+  ],
+  "validation": {
+    "rectangular": true,
+    "goalReachable": true,
+    "reachableCells": 149,
+    "walkableCells": 149
+  }
+}

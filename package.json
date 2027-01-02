@@ -4,6 +4,8 @@
   "private": true,
   "description": "层渊回廊 · 零运行时依赖的 2.5D 方块迷宫小游戏",
   "scripts": {
+    "maps:generate": "node tools/map-generator.mjs maps/specs/demo-room-graph.json maps/generated/demo-room-graph.json",
+    "test:maps": "node tests/map-generator.mjs",
     "test:logic": "node tests/validate.mjs",
     "test:e2e": "node tests/smoke.mjs",
     "test": "node tests/validate.mjs && node tests/smoke.mjs"
